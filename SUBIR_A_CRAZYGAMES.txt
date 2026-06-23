@@ -1,0 +1,39 @@
+==========================================================
+  DRIFT ONE-TAP — Subir a CrazyGames
+==========================================================
+
+1) ARCHIVO A SUBIR
+   Sube el ZIP:  drift_onetap_crazygames.zip
+   Contiene SOLO los archivos del juego:
+     index.html
+     style.css
+     game.js
+     levels.js
+     i18n.js
+     icono.png
+   (index.html debe estar en la RAÍZ del zip — ya lo está.)
+
+2) COVERS (pestaña de imágenes del juego)  -> carpeta store_covers/
+     cover_landscape_1920x1080.png   (horizontal 16:9)
+     cover_square_800x800.png        (cuadrado 1:1)
+     cover_portrait_800x1200.png     (vertical 2:3)
+
+3) PREVIEW VIDEOS (sin sonido, ~18 s)
+     preview_landscape_1920x1080.mp4
+     preview_portrait_1080x1620.mp4
+
+4) NOTAS DE INTEGRACIÓN
+   - El SDK v3 se carga desde https://sdk.crazygames.com/crazygames-sdk-v3.js
+     (en local no carga; el juego lo detecta y funciona igual).
+   - Anuncios: intersticial al pulsar "Otra vez" (con tope de frecuencia), y
+     recompensado para Revivir, x2 puntos y desbloquear coches. Si el usuario
+     tiene adblock o no hay inventario, el juego NO se cuelga (sigue jugable).
+   - gameplayStart/Stop se llaman al entrar/salir de partida y con la visibilidad
+     de la pestaña.
+   - Idioma: inglés por defecto, español si el navegador es ES.
+   - No se usa la tecla Escape (CrazyGames la reserva para pantalla completa).
+
+5) REGENERAR ASSETS (opcional)
+     python _make_assets.py
+     python _make_videos.py
+==========================================================

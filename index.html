@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#05070f">
+<title>Drift One-Tap · Mantén pulsado para derrapar</title>
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="splash">
+  <div class="splash-logo">DRIFT ONE-TAP</div>
+  <div class="splash-load">
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+    <div class="splash-sub" data-i18n="splashSub">Calentando neumáticos…</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stage">
+    <canvas id="game" width="960" height="600"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-left">
+        <button class="btn ghost" id="btnMenu" title="Menú" data-i18n="hudMenu">‹ Menú</button>
+        <span class="lvl-name" id="lvlName">Circuito</span>
+      </div>
+      <div class="hud-right">
+        <span class="stat" id="statScore">⭐ 0</span>
+        <span class="stat" id="statMain">🏁 1/3</span>
+        <span class="stat" id="statTime">⏱ 0.0</span>
+        <button class="btn" id="btnMute" title="Silenciar">🔊</button>
+        <button class="btn" id="btnReset" title="Reiniciar (R)">↻</button>
+      </div>
+    </div>
+
+    <!-- Marcador de combo central (juice) -->
+    <div id="comboPop" class="combo-pop hidden"></div>
+
+    <div id="touchhint" class="touchhint hidden" data-i18n="touchhint">MANTÉN pulsado para derrapar · suelta para enderezar</div>
+
+    <!-- Menú principal -->
+    <div id="menu" class="overlay">
+      <div class="card">
+        <div class="logo-big">DRIFT<span class="lg2">ONE-TAP</span></div>
+        <p class="tagline" data-i18n="tagline">Un dedo. Mantén pulsado en las curvas para derrapar,<br>suelta para enderezar. Encadena derrapes limpios.</p>
+        <div class="modecol">
+          <button class="btn big primary" id="btnCircuit" data-i18n="btnCircuit">🏁 CIRCUITO</button>
+          <button class="btn big" id="btnEndless" data-i18n="btnEndless">♾️ ENDLESS</button>
+        </div>
+        <div class="menurow">
+          <button class="btn" id="btnSkins" data-i18n="btnSkins">🎨 Coches</button>
+          <button class="btn" id="btnHow" data-i18n="btnHow">❔ Cómo jugar</button>
+          <button class="btn" id="btnFull" data-i18n="btnFull">⛶ Pantalla</button>
+        </div>
+        <p class="credits" data-i18n="credits">Un dedo · ritmo · nervios de acero</p>
+      </div>
+    </div>
+
+    <!-- Cómo se juega -->
+    <div id="how" class="overlay hidden">
+      <div class="card">
+        <h2 data-i18n="howTitle">Cómo se juega</h2>
+        <ul class="howlist">
+          <li data-i18n="how1">👆 <b>Mantén pulsado</b> (o <b>ESPACIO</b>) para derrapar: el coche gira siguiendo la curva.</li>
+          <li data-i18n="how2">✋ <b>Suelta</b> para enderezar y seguir recto en las rectas.</li>
+          <li data-i18n="how3">🔥 Derrapes <b>limpios y largos</b> = combo, humo y más velocidad.</li>
+          <li data-i18n="how4">💥 Si te <b>sales de la pista</b>, se acaba (puedes revivir).</li>
+          <li data-i18n="how5">🏁 <b>Circuito</b>: vueltas a contrarreloj · <b>Endless</b>: pista infinita.</li>
+        </ul>
+        <button class="btn primary" id="btnHowBack" data-i18n="howBack">¡Entendido!</button>
+      </div>
+    </div>
+
+    <!-- Selector de circuitos -->
+    <div id="levelselect" class="overlay hidden">
+      <div class="card wide">
+        <h2 data-i18n="selectTitle">Elige circuito</h2>
+        <div id="levelGrid" class="grid"></div>
+        <button class="btn" id="btnLsBack" data-i18n="lsBack">‹ Volver</button>
+      </div>
+    </div>
+
+    <!-- Selector de coches / skins -->
+    <div id="skins" class="overlay hidden">
+      <div class="card wide">
+        <h2 data-i18n="skinsTitle">Garaje</h2>
+        <div id="skinGrid" class="grid skingrid"></div>
+        <button class="btn" id="btnSkinsBack" data-i18n="lsBack">‹ Volver</button>
+      </div>
+    </div>
+
+    <!-- Revivir (anuncio recompensado) -->
+    <div id="revive" class="overlay hidden">
+      <div class="card revive-card">
+        <h2 data-i18n="reviveTitle">¡Te saliste! 💥</h2>
+        <p class="sub" data-i18n="reviveSub">Vuelve a la pista justo donde caíste y conserva combo y puntos.</p>
+        <div class="revive-bar"><div id="reviveFill"></div></div>
+        <div class="endbtns">
+          <button class="btn primary big" id="btnRevive" data-i18n="reviveBtn">▶ Revivir · anuncio</button>
+          <button class="btn" id="btnReviveRetry" data-i18n="reviveRetry">↻ Reintentar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fin de partida -->
+    <div id="endcard" class="overlay hidden">
+      <div class="card">
+        <h2 id="endTitle">¡Buena vuelta!</h2>
+        <p id="endMsg" class="endmsg"></p>
+        <div id="endStars" class="stars"></div>
+        <p id="endRecord" class="sub"></p>
+        <div class="endbtns">
+          <button class="btn" id="btnX2" data-i18n="btnX2">✦ x2 puntos · anuncio</button>
+          <button class="btn" id="btnRetry" data-i18n="retry">↻ Otra vez</button>
+          <button class="btn" id="btnShare" data-i18n="share">📤 Compartir</button>
+          <button class="btn" id="btnEndMenu" data-i18n="endMenu">Menú</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SDK de CrazyGames (externo; en local no carga y el juego lo detecta) -->
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<script src="i18n.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
